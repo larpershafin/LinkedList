@@ -14,6 +14,8 @@ int main(void) {
         printf("%.2f ", arr[i]);
     }
 
+
+    //Benchmarks fehlen (dauer)
     printf("\n");
     free(arr);
     add_at(&head, 15.0, 1);

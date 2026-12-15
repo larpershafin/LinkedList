@@ -26,3 +26,5 @@ int main() {
     printf("\nSimulation beendet.\n");
     return 0;
 }
+
+//CSV Files !!! und modellierung Raum

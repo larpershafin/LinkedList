@@ -25,3 +25,12 @@ add_executable(PIDRegler
         PIDRegler/main.c
         PIDRegler/pidregler.c
 )
+
+add_executable(DoubleLinkList
+        linkedlist/main.c
+        linkedlist/doublelinkedlist.c
+)
+
+add_executable(HashMap
+        HashMap/main.c
+)

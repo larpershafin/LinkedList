@@ -10,6 +10,8 @@ typedef struct node {
     struct node *prev;
 } node_t;
 
+//head und tail Pointer fehlen!!... struct mit head tail und number of items
+
 void push(node_t **head, double info);
 double pop(node_t **head);
 void add_at(node_t **head, double val, size_t index);
