@@ -1,130 +1,178 @@
+
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 
 #define SIZE 10
 
 struct Eintrag {
-    char key[30];
-    char value[30];
+    char name[50];
+    char verein[50];
+    char position[30];
+    int nummer;
+    char nationalitaet[40];
     int status;
 };
 
 struct Eintrag hashmap[SIZE];
 
-int hash(char key[]) {  //Hashfunktion
+void eingabe(char text[], int groesse) {
+    fgets(text, groesse, stdin);
+    text[strcspn(text, "\n")] = '\0';
+}
+
+int hash(char name[]) {
     int sum = 0;
-    for (int i = 0; i < strlen(key); i++) {
-        sum += key[i];
+    for (int i = 0; i < strlen(name); i++) {
+        sum = sum + name[i];
     }
     return sum % SIZE;
 }
 
-void einfuegen(char key[], char value[]) {
-    int index = hash(key);
+void einfuegen(char name[], char verein[], char position[], int nummer, char nationalitaet[]) {
+
+    int index = hash(name);
+    int deleted = -1;
     for (int i = 0; i < SIZE; i++) {
-        int pos = (index+i) % SIZE;
-        if (hashmap[pos].status == 0 || hashmap[pos].status == 2) {
-            strcpy(hashmap[pos].key, key);
-            strcpy(hashmap[pos].value, value);
-            hashmap[pos].status = 1;
-            printf("Gespeichert\n");
+        int pos = (index + i) % SIZE;
+        if (hashmap[pos].status == 1 &&
+            strcmp(hashmap[pos].name, name) == 0) {
+            strcpy(hashmap[pos].verein, verein);
+            strcpy(hashmap[pos].position, position);
+            hashmap[pos].nummer = nummer;
+            strcpy(hashmap[pos].nationalitaet, nationalitaet);
+            printf("\nSpieler aktualisiert!\n");
             return;
         }
-        if (hashmap[pos].status == 1 && strcmp(hashmap[pos].key, key) == 0) {
-            strcpy(hashmap[pos].value, value);
-            printf("Aktualisiert\n");
+        if (hashmap[pos].status == 2 && deleted == -1) {
+            deleted = pos;
+        }
+        if (hashmap[pos].status == 0) {
+            if (deleted != -1) {
+                pos = deleted;
+            }
+            strcpy(hashmap[pos].name, name);
+            strcpy(hashmap[pos].verein, verein);
+            strcpy(hashmap[pos].position, position);
+            hashmap[pos].nummer = nummer;
+            strcpy(hashmap[pos].nationalitaet, nationalitaet);
+            hashmap[pos].status = 1;
+            printf("\nSpieler gespeichert!\n");
             return;
         }
     }
-    printf("Hashmap ist voll\n");
+
+    if (deleted != -1) {
+        strcpy(hashmap[deleted].name, name);
+        strcpy(hashmap[deleted].verein, verein);
+        strcpy(hashmap[deleted].position, position);
+        hashmap[deleted].nummer = nummer;
+        strcpy(hashmap[deleted].nationalitaet, nationalitaet);
+        hashmap[deleted].status = 1;
+        printf("\nSpieler gespeichert!\n");
+    } else {
+        printf("\nHashmap ist voll!\n");
+    }
 }
 
-void suchen(char key[]) {
-    int index = hash(key);
+void suchen(char name[]) {
+    int gefunden = 0;
+    printf("\n--- SUCHERGEBNISSE ---\n");
     for (int i = 0; i < SIZE; i++) {
-        int pos = (index+i) % SIZE;
-        if (hashmap[pos].status == 0) {
-            printf("Nicht gefunden\n");
-            return;
-        }
-        if (hashmap[pos].status == 1 && strcmp(hashmap[pos].key, key) == 0) {
-            printf("Gefunden: %s %s\n", hashmap[pos].key, hashmap[pos].value);
-            return;
-        }
+        if (hashmap[i].status == 1 && strstr(hashmap[i].name, name) != NULL) {
+            printf("\nName: %s\n", hashmap[i].name);
+            printf("Verein: %s\n", hashmap[i].verein);
+            printf("Position: %s\n", hashmap[i].position);
+            printf("Rueckennummer: %d\n", hashmap[i].nummer);
+            printf("Nationalitaet: %s\n", hashmap[i].nationalitaet);
+            gefunden = 1;
+            }
     }
-    printf("Nicht gefunden\n");
+    if (gefunden == 0) {
+        printf("Spieler nicht gefunden!\n");
+    }
 }
 
 void anzeigen() {
+    printf("\n========== ALLE SPIELER ==========\n");
     for (int i = 0; i < SIZE; i++) {
-        printf("%d: ", i);
-
+        printf("\nIndex %d: ", i);
         if (hashmap[i].status == 1) {
-            printf("%s -> %s\n",
-                   hashmap[i].key,
-                   hashmap[i].value);
+            printf("\nName: %s\n", hashmap[i].name);
+            printf("Verein: %s\n", hashmap[i].verein);
+            printf("Position: %s\n", hashmap[i].position);
+            printf("Rueckennummer: %d\n", hashmap[i].nummer);
+            printf("Nationalitaet: %s\n",
+                   hashmap[i].nationalitaet);
         } else {
             printf("Leer\n");
         }
     }
 }
 
-void loeschen(char key[]) {
-    int index = hash(key);
-
+void loeschen(char name[]) {
+    int index = hash(name);
     for (int i = 0; i < SIZE; i++) {
         int pos = (index + i) % SIZE;
-
         if (hashmap[pos].status == 0) {
-            printf("Nicht gefunden!\n");
+            printf("\nSpieler nicht gefunden!\n");
             return;
         }
 
         if (hashmap[pos].status == 1 &&
-            strcmp(hashmap[pos].key, key) == 0) {
-
+            strcmp(hashmap[pos].name, name) == 0) {
             hashmap[pos].status = 2;
-
-            printf("Geloescht!\n");
+            printf("\nSpieler geloescht!\n");
             return;
-            }
+        }
     }
 
-    printf("Nicht gefunden!\n");
+    printf("\nSpieler nicht gefunden!\n");
 }
 
 int main() {
     int auswahl;
-    char key[30];
-    char value[30];
+    int nummer;
+    char name[50];
+    char verein[50];
+    char position[30];
+    char nationalitaet[40];
 
     do {
-        printf("\n--- HASHMAP ---\n");
-        printf("1 - Einfuegen\n");
-        printf("2 - Suchen\n");
-        printf("3 - Anzeigen\n");
-        printf("4 - Loeschen\n");
+        printf("\n========== FUSSBALL HASHMAP ==========\n");
+        printf("1 - Spieler einfuegen\n");
+        printf("2 - Spieler suchen\n");
+        printf("3 - Alle Spieler anzeigen\n");
+        printf("4 - Spieler loeschen\n");
         printf("0 - Beenden\n");
-
         printf("Auswahl: ");
+
         scanf("%d", &auswahl);
+        getchar();
 
         if (auswahl == 1) {
-            printf("Vorname: ");
-            scanf("%29s", key);
+            printf("\nName: ");
+            eingabe(name, 50);
 
-            printf("Nachname: ");
-            scanf("%29s", value);
+            printf("Verein: ");
+            eingabe(verein, 50);
 
-            einfuegen(key, value);
+            printf("Position: ");
+            eingabe(position, 30);
+
+            printf("Rueckennummer: ");
+            scanf("%d", &nummer);
+            getchar();
+
+            printf("Nationalitaet: ");
+            eingabe(nationalitaet, 40);
+            einfuegen(name, verein, position,
+                      nummer, nationalitaet);
         }
 
         if (auswahl == 2) {
-            printf("Vorname: ");
-            scanf("%29s", key);
-
-            suchen(key);
+            printf("\nSpielername suchen: ");
+            eingabe(name, 50);
+            suchen(name);
         }
 
         if (auswahl == 3) {
@@ -132,16 +180,15 @@ int main() {
         }
 
         if (auswahl == 4) {
-            printf("Vorname: ");
-            scanf("%29s", key);
-
-            loeschen(key);
+            printf("\nSpielername loeschen: ");
+            eingabe(name, 50);
+            loeschen(name);
         }
-
     } while (auswahl != 0);
-
+    printf("\nProgramm beendet!\n");
     return 0;
 }
+
 
 
 
